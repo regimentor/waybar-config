@@ -1,0 +1,25 @@
+# Rust
+/target/
+**/*.rs.bk
+*.pdb
+Cargo.lock
+
+# IDE и редакторы
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.flycheck*
+*.flycheck
+
+# Временные файлы
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
+
+# Скомпилированные бинарники (если нужны, можно закомментировать)
+# target/release/cpu_module
+# target/release/gpu_module
+

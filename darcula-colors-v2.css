@@ -1,0 +1,11 @@
+@define-color background rgba(40, 42, 54, 0.8);
+@define-color selection rgba(68, 71, 90, 0.8);
+@define-color foreground rgba(248, 248, 242, 0.8);
+@define-color comment rgba(98, 114, 164, 0.8);
+@define-color cyan rgba(139, 233, 253, 0.8);
+@define-color green rgba(80, 250, 123, 0.8);
+@define-color orange rgba(255, 184, 108, 0.8);
+@define-color pink rgba(255, 121, 198, 0.8);
+@define-color purple rgba(189, 147, 249, 0.8);
+@define-color red rgba(255, 85, 85, 0.8);
+@define-color yellow rgba(241, 250, 140, 0.8);
