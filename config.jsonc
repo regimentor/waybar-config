@@ -4,7 +4,8 @@
     "modules-left": [
         "hyprland/mode",
         "custom/cpu",
-        "custom/gpu"
+        "custom/gpu",
+        "custom/ram"
     ],
     "modules-center": [
         "hyprland/workspaces"
@@ -64,10 +65,16 @@
         "exec": "~/.config/waybar/target/release/cpu_module",
         "return-type": "json",
         "interval": 1,
-        "format": "{text} "
+        "format": "{text}"
     },
     "custom/gpu": {
         "exec": "~/.config/waybar/target/release/gpu_module",
+        "return-type": "json",
+        "interval": 1,
+        "format": "{text}"
+    },
+    "custom/ram": {
+        "exec": "~/.config/waybar/target/release/ram_module",
         "return-type": "json",
         "interval": 1,
         "format": "{text}"

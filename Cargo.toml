@@ -1,2 +1,2 @@
 [workspace]
-members = ["cpu_module", "gpu_module"]
+members = ["cpu_module", "gpu_module", "ram_module"]
