@@ -3,6 +3,7 @@ use serde_json;
 use std::env;
 use std::fs;
 use std::path::PathBuf;
+use std::process::Command;
 use std::thread;
 use std::time::Duration;
 use sysinfo::System;
@@ -34,6 +35,40 @@ fn save_history(history: &[f32]) {
     if let Ok(json) = serde_json::to_string(history) {
         let _ = fs::write(&history_file, json);
     }
+}
+
+fn get_cpu_temperature() -> Option<f32> {
+    // Получение температуры через сенсор k10temp
+    if let Ok(output) = Command::new("sh")
+        .arg("-c")
+        .arg("sensors k10temp -A | grep -E 'Tdie|Tctl' | grep -oE '[0-9]+\\.[0-9]+' | head -1")
+        .output()
+    {
+        if output.status.success() {
+            if let Ok(temp_str) = String::from_utf8(output.stdout) {
+                if let Ok(temp) = temp_str.trim().parse::<f32>() {
+                    return Some(temp);
+                }
+            }
+        }
+    }
+    
+    // Альтернативный вариант - поиск k10temp в общем выводе sensors
+    if let Ok(output) = Command::new("sh")
+        .arg("-c")
+        .arg("sensors | grep -A 5 'k10temp' | grep -E 'Tdie|Tctl|temp1' | grep -oE '[0-9]+\\.[0-9]+' | head -1")
+        .output()
+    {
+        if output.status.success() {
+            if let Ok(temp_str) = String::from_utf8(output.stdout) {
+                if let Ok(temp) = temp_str.trim().parse::<f32>() {
+                    return Some(temp);
+                }
+            }
+        }
+    }
+    
+    None
 }
 
 fn create_graph(history: &[f32], current: f32) -> String {
@@ -96,8 +131,15 @@ fn main() {
     }
     save_history(&history);
 
+    let temp = get_cpu_temperature();
+    let temp_str = if let Some(t) = temp {
+        format!(" {:.0}°C", t)
+    } else {
+        String::new()
+    };
+
     let response = Response {
-        text: format!("cpu {} {:.1}", graph, average),
+        text: format!("cpu {} {:.1}{}", graph, average, temp_str),
     };
 
     println!("{}", serde_json::to_string(&response).unwrap());

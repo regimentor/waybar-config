@@ -9,10 +9,8 @@
 }
 
 window#waybar {
-    opacity: 0.9;
-    background: @background-darker;
+    background: transparent;
     color: @foreground;
-    border-top: 1px solid @background;
 }
 
 #workspaces {
@@ -89,7 +87,6 @@ window#waybar {
 #battery,
 #pulseaudio,
 #language {
-    border-left: 1pt solid @selection;
     border-radius: 5px;
 }
 
@@ -104,7 +101,6 @@ window#waybar {
 #custom-ram {
     padding: 0 7pt;
     margin: 0 2pt;
-    border-left: 1pt solid @selection;
     border-radius: 5px;
     font-family: JetBrains Mono Nerd Font;
     font-size: 18pt;

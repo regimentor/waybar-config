@@ -2,16 +2,15 @@
     "layer": "top",
     "position": "bottom",
     "modules-left": [
+        "hyprland/workspaces",
         "hyprland/mode",
         "custom/cpu",
         "custom/gpu",
         "custom/ram"
     ],
-    "modules-center": [
-        "hyprland/workspaces"
-    ],
+    "modules-center": [],
     "modules-right": [
-        "tray", 
+        "tray",
         "hyprland/language",
         "pulseaudio",
         "battery",
