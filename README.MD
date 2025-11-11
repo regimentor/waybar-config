@@ -1,0 +1,3 @@
+```sh
+cargo build --release
+```
