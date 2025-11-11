@@ -99,22 +99,22 @@ window#waybar {
 #custom-cpu,
 #custom-gpu,
 #custom-ram {
-    padding: 0 7pt;
-    margin: 0 2pt;
+    padding: 0 10pt;
+    margin: 0 0pt;
     border-radius: 5px;
     font-family: JetBrains Mono Nerd Font;
-    font-size: 18pt;
-    min-width: 120pt;
+    font-size: 10pt;
+    /* min-width: 120pt; */
 }
 
-#custom-cpu {
-    color: @cyan;
-}
-
-#custom-gpu {
-    color: @purple;
-}
-
-#custom-ram {
-    color: @green;
-}
+/* #custom-cpu { */
+/*     color: @cyan; */
+/* } */
+/**/
+/* #custom-gpu { */
+/*     color: @purple; */
+/* } */
+/**/
+/* #custom-ram { */
+/*     color: @green; */
+/* } */

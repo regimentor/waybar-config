@@ -107,7 +107,7 @@ fn main() {
     let total_str = format_bytes(total_memory);
 
     let response = Response {
-        text: format!("ram {} {}/{}", graph, used_str, total_str),
+        text: format!("ram {}\n{}/{}", graph, used_str, total_str),
     };
 
     println!("{}", serde_json::to_string(&response).unwrap());

@@ -1,9 +1,9 @@
 use serde::Serialize;
 use serde_json;
-use std::process::Command;
+use std::env;
 use std::fs;
 use std::path::PathBuf;
-use std::env;
+use std::process::Command;
 
 #[derive(Serialize)]
 struct Response {
@@ -11,8 +11,8 @@ struct Response {
 }
 
 fn get_history_file() -> PathBuf {
-    let mut path = PathBuf::from(env::var("XDG_RUNTIME_DIR")
-        .unwrap_or_else(|_| "/tmp".to_string()));
+    let mut path =
+        PathBuf::from(env::var("XDG_RUNTIME_DIR").unwrap_or_else(|_| "/tmp".to_string()));
     path.push("waybar_gpu_history.json");
     path
 }
@@ -37,23 +37,24 @@ fn save_history(history: &[f32]) {
 fn create_graph(history: &[f32], current: f32) -> String {
     const GRAPH_CHARS: &[char] = &['▁', '▂', '▃', '▄', '▅', '▆', '▇', '█'];
     const GRAPH_WIDTH: usize = 4;
-    
+
     let mut graph_history = history.to_vec();
     graph_history.push(current);
-    
+
     // Ограничиваем размер истории
     if graph_history.len() > GRAPH_WIDTH {
         graph_history.drain(0..graph_history.len() - GRAPH_WIDTH);
     }
-    
+
     if graph_history.is_empty() {
         return String::new();
     }
-    
+
     // Используем фиксированный максимум 100% для корректного масштабирования
     const MAX_USAGE: f32 = 100.0;
-    
-    graph_history.iter()
+
+    graph_history
+        .iter()
         .map(|&val| {
             let normalized = (val / MAX_USAGE).min(1.0).max(0.0);
             let index = (normalized * (GRAPH_CHARS.len() - 1) as f32) as usize;
@@ -64,14 +65,17 @@ fn create_graph(history: &[f32], current: f32) -> String {
 
 fn get_nvidia_gpu_usage() -> Option<f32> {
     let output = Command::new("nvidia-smi")
-        .args(&["--query-gpu=utilization.gpu", "--format=csv,noheader,nounits"])
+        .args(&[
+            "--query-gpu=utilization.gpu",
+            "--format=csv,noheader,nounits",
+        ])
         .output()
         .ok()?;
-    
+
     if !output.status.success() {
         return None;
     }
-    
+
     let usage_str = String::from_utf8(output.stdout).ok()?;
     let usage_str = usage_str.trim();
     usage_str.parse::<f32>().ok()
@@ -82,11 +86,11 @@ fn get_amd_gpu_usage() -> Option<f32> {
         .args(&["--showuse", "--csv"])
         .output()
         .ok()?;
-    
+
     if !output.status.success() {
         return None;
     }
-    
+
     // Парсинг вывода rocm-smi (формат может отличаться)
     let output_str = String::from_utf8(output.stdout).ok()?;
     // Простая попытка найти процент использования
@@ -104,14 +108,17 @@ fn get_amd_gpu_usage() -> Option<f32> {
 
 fn get_nvidia_gpu_temperature() -> Option<f32> {
     let output = Command::new("nvidia-smi")
-        .args(&["--query-gpu=temperature.gpu", "--format=csv,noheader,nounits"])
+        .args(&[
+            "--query-gpu=temperature.gpu",
+            "--format=csv,noheader,nounits",
+        ])
         .output()
         .ok()?;
-    
+
     if !output.status.success() {
         return None;
     }
-    
+
     let temp_str = String::from_utf8(output.stdout).ok()?;
     let temp_str = temp_str.trim();
     temp_str.parse::<f32>().ok()
@@ -122,11 +129,11 @@ fn get_amd_gpu_temperature() -> Option<f32> {
         .args(&["--showtemp", "--csv"])
         .output()
         .ok()?;
-    
+
     if !output.status.success() {
         return None;
     }
-    
+
     let output_str = String::from_utf8(output.stdout).ok()?;
     for line in output_str.lines() {
         if line.contains("temperature") || line.contains("Temperature") {
@@ -147,11 +154,11 @@ fn get_intel_gpu_temperature() -> Option<f32> {
         .arg("cat /sys/class/drm/card*/device/hwmon/hwmon*/temp1_input 2>/dev/null | head -1")
         .output()
         .ok()?;
-    
+
     if !output.status.success() {
         return None;
     }
-    
+
     let temp_str = String::from_utf8(output.stdout).ok()?;
     if let Ok(temp_millidegrees) = temp_str.trim().parse::<i32>() {
         return Some(temp_millidegrees as f32 / 1000.0);
@@ -165,6 +172,24 @@ fn get_gpu_temperature() -> Option<f32> {
         .or_else(|| get_intel_gpu_temperature())
 }
 
+fn get_gpu_fan_speed() -> Option<u32> {
+    // Получение скорости вентилятора GPU из asus-isa-000a
+    if let Ok(output) = Command::new("sh")
+        .arg("-c")
+        .arg("sensors asus-isa-000a -A | grep 'gpu_fan:' | grep -oE '[0-9]+' | head -1")
+        .output()
+    {
+        if output.status.success() {
+            if let Ok(fan_str) = String::from_utf8(output.stdout) {
+                if let Ok(fan) = fan_str.trim().parse::<u32>() {
+                    return Some(fan);
+                }
+            }
+        }
+    }
+    None
+}
+
 fn get_intel_gpu_usage() -> Option<f32> {
     // Для Intel GPU можно использовать intel_gpu_top или другие утилиты
     // Здесь простой вариант через /sys
@@ -173,11 +198,11 @@ fn get_intel_gpu_usage() -> Option<f32> {
         .arg("cat /sys/class/drm/card*/device/gpu_busy_percent 2>/dev/null | head -1")
         .output()
         .ok()?;
-    
+
     if !output.status.success() {
         return None;
     }
-    
+
     let usage_str = String::from_utf8(output.stdout).ok()?;
     let usage_str = usage_str.trim();
     usage_str.parse::<f32>().ok()
@@ -193,7 +218,7 @@ fn main() {
     let mut history = load_history();
     let graph = create_graph(&history, usage);
     history.push(usage);
-    
+
     // Ограничиваем размер истории
     if history.len() > 4 {
         history.drain(0..history.len() - 4);
@@ -207,10 +232,16 @@ fn main() {
         String::new()
     };
 
+    let fan = get_gpu_fan_speed();
+    let fan_str = if let Some(f) = fan {
+        format!(" {} RPM", f)
+    } else {
+        String::new()
+    };
+
     let response = Response {
-        text: format!("gpu {} {:.1}{}", graph, usage, temp_str),
+        text: format!("gpu {}\n{:.1}{}{}", graph, usage, temp_str, fan_str),
     };
 
     println!("{}", serde_json::to_string(&response).unwrap());
 }
-

@@ -52,7 +52,7 @@ fn get_cpu_temperature() -> Option<f32> {
             }
         }
     }
-    
+
     // Альтернативный вариант - поиск k10temp в общем выводе sensors
     if let Ok(output) = Command::new("sh")
         .arg("-c")
@@ -67,7 +67,25 @@ fn get_cpu_temperature() -> Option<f32> {
             }
         }
     }
-    
+
+    None
+}
+
+fn get_cpu_fan_speed() -> Option<u32> {
+    // Получение скорости вентилятора CPU из asus-isa-000a
+    if let Ok(output) = Command::new("sh")
+        .arg("-c")
+        .arg("sensors asus-isa-000a -A | grep 'cpu_fan:' | grep -oE '[0-9]+' | head -1")
+        .output()
+    {
+        if output.status.success() {
+            if let Ok(fan_str) = String::from_utf8(output.stdout) {
+                if let Ok(fan) = fan_str.trim().parse::<u32>() {
+                    return Some(fan);
+                }
+            }
+        }
+    }
     None
 }
 
@@ -138,8 +156,15 @@ fn main() {
         String::new()
     };
 
+    let fan = get_cpu_fan_speed();
+    let fan_str = if let Some(f) = fan {
+        format!(" {} RPM", f)
+    } else {
+        String::new()
+    };
+
     let response = Response {
-        text: format!("cpu {} {:.1}{}", graph, average, temp_str),
+        text: format!("cpu {}\n{:.1}{}{}", graph, average, temp_str, fan_str),
     };
 
     println!("{}", serde_json::to_string(&response).unwrap());
